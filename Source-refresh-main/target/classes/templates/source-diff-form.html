@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Source Diff Form</title>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #f7f9fc;
+            padding: 2rem;
+            color: #333;
+        }
+        h2 {
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            color: #222;
+        }
+        form {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .block {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.5rem;
+            background: #fafafa;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #444;
+        }
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 1rem;
+            border: 1.8px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus,
+        select:focus {
+            border-color: #4a90e2;
+            outline: none;
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
+        }
+        button {
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            padding: 0.55rem 1.25rem;
+            font-size: 1rem;
+            color: #fff;
+            background: #4a90e2;
+            box-shadow: 0 3px 8px rgba(74, 144, 226, 0.5);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            margin-right: 10px;
+            margin-top: 0.5rem;
+            user-select: none;
+        }
+        button:hover {
+            background: #357ABD;
+            box-shadow: 0 5px 12px rgba(53, 122, 189, 0.7);
+        }
+        button:active {
+            background: #2c5e9e;
+            box-shadow: 0 2px 6px rgba(44, 94, 158, 0.9);
+        }
+        button[type="button"] {
+            background: #e0e0e0;
+            color: #333;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        button[type="button"]:hover {
+            background: #c7c7c7;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+            color: #111;
+        }
+        button[type="button"]:active {
+            background: #aaa;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .source-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+
+    </style>
+</head>
+<body>
+<h2 class="source-title">Source Comparison Form</h2>
+<p class="source-title">This tool compares each folder and file inside Base path + directories with Source path + directories for each directory.</p>
+<p class="source-title">Example 1. OBP: Base path = C:\Users\14.5.14.0\INFRA\ ~ Source Path = C:\Git\Bank-x ~ Directories = PMApps,PMAppsCustom</p>
+<p class="source-title">Example 2. FCUBS: Base path = C:\Users\14.5.14.0\PM\MAIN ~ Source Path = C:\Git\Bank-x ~ Directories = SPC,RADXML,FNC,SQL,VW,JOB</p>
+
+
+<form th:action="@{/v1/source/generate}" method="post" th:object="${formWrapper}">
+    <div id="blocks-container">
+        <div th:each="request, iterStat : *{requests}" class="block">
+            <label>Base Path - Oracle PS/Pointfix:
+                <input type="text" th:field="*{requests[__${iterStat.index}__].basePath}" placeholder="e.g. C:\path\to\base" />
+            </label>
+            <label>Source Path - Custom Layer:
+                <input type="text" th:field="*{requests[__${iterStat.index}__].sourcePath}" placeholder="e.g. C:\path\to\source" />
+            </label>
+            <label>Directories (comma-separated):
+                <input type="text" th:field="*{requests[__${iterStat.index}__].directories}" placeholder="SPC, TRG, RADXML, FNC, SQL, VW" />
+            </label>
+            <label>Comparison Type:
+                <select th:field="*{requests[__${iterStat.index}__].comparisonType}">
+                    <option th:each="ct : ${comparisonTypes}"
+                            th:value="${ct}" th:text="${ct}"></option>
+                </select>
+            </label>
+            <button type="button" onclick="removeBlock(this)">Remove</button>
+        </div>
+    </div>
+
+    <button type="button" onclick="addBlock()">Add</button>
+    <button type="submit">Submit</button>
+</form>
+
+<script>
+    function addBlock() {
+        const container = document.getElementById('blocks-container');
+        const index = container.children.length;
+
+        const template = `
+        <div class="block">
+            <label>Base Path - Oracle PS/Pointfix:
+                <input type="text" name="requests[${index}].basePath" placeholder="e.g. C:\\path\\to\\base"/>
+            </label>
+            <label>Source Path - Custom Layer:
+                <input type="text" name="requests[${index}].sourcePath" placeholder="e.g. C:\\path\\to\\source"/>
+            </label>
+            <label>Directories (comma-separated):
+                <input type="text" name="requests[${index}].directories" placeholder="SPC, TRG, RADXML, FNC, SQL, VW"/>
+            </label>
+            <label>Comparison Type:
+                <select name="requests[${index}].comparisonType">
+                    <option value="ALL">ALL</option>
+                    <option value="EQUAL">EQUAL</option>
+                    <option value="SIMILAR">SIMILAR</option>
+                </select>
+            </label>
+            <button type="button" onclick="removeBlock(this)">Remove</button>
+        </div>
+        `;
+        container.insertAdjacentHTML('beforeend', template);
+    }
+
+    function removeBlock(button) {
+        button.closest('.block').remove();
+
+        // Update names and indices after removal to keep form consistency
+        const container = document.getElementById('blocks-container');
+        Array.from(container.children).forEach((block, idx) => {
+            block.querySelectorAll('input, select').forEach(input => {
+                const name = input.name;
+                if (name) {
+                    const updatedName = name.replace(/\[\d+\]/, `[${idx}]`);
+                    input.name = updatedName;
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
