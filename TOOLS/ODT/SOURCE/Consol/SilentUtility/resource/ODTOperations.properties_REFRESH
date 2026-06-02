@@ -1,0 +1,50 @@
+#######################################ODTOperations.properties##########################################
+##########################################################################################################
+##### Configure the Operations files as per Requirement.Refer Sample Operations properties files provided.
+##### Operations Properties File should always be in the resource folder;along with SilentODT.properties
+##########################################################################################################
+###### Execution of Operation will be as per the sequence maintained in ODTOperations.properties
+###### Example :
+######	       1.operation = LOGIN
+######		   2.operation= SETRELEASE
+######		   3.operation=REFRESH 
+###### If sequence of operations is as above , then Login Operation ,Set Release and Refresh operations 
+###### would be processed in respective sequence.LOGIN should always be the first Operation
+########################################################################################################### 
+###### Supported Operations ::
+###### 1) LOGIN   2)SETRELEASE
+###### 3) BULKGENERATION : Bulk Generation of artefacts from RADXMLs
+###### 4) REFRESH : Bulk upgrade/refresh of RADXMLs.
+###### 5) SXML_BULKGENERATION : Generation of Web service artefacts
+###### 6) SERVICE_DOCUMENT_GENERATION : Generation of Gateway Documents(PDF and XML)
+###### 7) SXML_REFRESH : ServiceXML Upgrade Utility
+###### 8) SXML_UPDATER : ServiceXML Auto Update utility
+############################################################################################################
+############################################################################################################
+
+1.operation = LOGIN
+1.userId= RADTOOL
+1.password= aEa7NoQ8XJT2PZSAIy0TrS0J7AEhloA=
+
+### Set the Release and Environment  ( Operation ==> SETRELEASE)
+2.operation= SETRELEASE
+2.relCode=DEFAULT
+2.envCode=DEFAULT
+2.langCode=ENG
+
+## RADXML Upgrade Utility (operation ==> REFRESH)
+#######  refreshType  ==> SOURCE_REFRESH/CHILD_REFRESH/SCRCHILD_REFRESH
+######## srcFileList  ==> provide path of the text file which contains the absolute path of all source RADXMLs(separated by new line)
+######## baseFileList ==> provide path of the text file which contains the absolute path of all base RADXMLs(separated by new line)
+######## srcRelType   ==> KERNEL/CLUSTER/CUSTOM ; specifies the Release Type of Source RADXMLs
+######## baseRelType  ==> KERNEL/CLUSTER/CUSTOM ; specifies the Release Type of base RADXMLs
+######################## srcRelType and baseRelType should be the same for CHILD_REFRESH and SCRCHILD_REFRESH
+######################## baseRelType should be should be at least one level below srcRelType for SOURCE_REFRESH
+#######  destpath     ==> Destination Path
+3.operation=REFRESH 
+3.refreshType=SOURCE_REFRESH
+3.srcFileList=C:\\Users\\eni.shtembari\\Documents\\projects\\EMB\\screens-to-retrofit-in-EMB14.7\\REFRESH\\srcFiles.txt
+3.baseFileList=C:\\Users\\eni.shtembari\\Documents\\projects\\EMB\\screens-to-retrofit-in-EMB14.7\\REFRESH\\baseFiles.txt
+3.srcRelType=CUSTOM
+3.baseRelType=KERNEL
+3.destpath=C:\\Users\\eni.shtembari\\Documents\\projects\\EMB\\screens-to-retrofit-in-EMB14.7\\REFRESH\\REFRESH

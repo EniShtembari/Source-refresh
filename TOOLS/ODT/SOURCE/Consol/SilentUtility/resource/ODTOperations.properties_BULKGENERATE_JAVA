@@ -1,0 +1,70 @@
+#######################################ODTOperations.properties##########################################
+##########################################################################################################
+##### Configure the Operations files as per Requirement.Refer Sample Operations properties files provided.
+##### Operations Properties File should always be in the resource folder;along with SilentODT.properties
+##########################################################################################################
+###### Execution of Operation will be as per the sequence maintained in ODTOperations.properties
+###### Example :
+######	       1.operation = LOGIN
+######		   2.operation= SETRELEASE
+######		   3.operation=REFRESH 
+###### If sequence of operations is as above , then Login Operation ,Set Release and Refresh operations 
+###### would be processed in respective sequence.LOGIN should always be the first Operation
+########################################################################################################### 
+###### Supported Operations ::
+###### 1) LOGIN   2)SETRELEASE
+###### 3) BULKGENERATION : Bulk Generation of artefacts from RADXMLs
+###### 4) REFRESH : Bulk upgrade/refresh of RADXMLs.
+###### 5) SXML_BULKGENERATION : Generation of Web service artefacts
+###### 6) SERVICE_DOCUMENT_GENERATION : Generation of Gateway Documents(PDF and XML)
+###### 7) SXML_REFRESH : ServiceXML Upgrade Utility
+###### 8) SXML_UPDATER : ServiceXML Auto Update utility
+############################################################################################################
+############################################################################################################
+
+1.operation = LOGIN
+1.userId= RADTOOL
+1.password= aEa7NoQ8XJT2PZSAIy0TrS0J7AEhloA=
+
+### Set the Release and Environment  ( Operation ==> SETRELEASE)
+2.operation= SETRELEASE
+2.relCode=DEFAULT
+2.envCode=DEFAULT
+2.langCode=ENG
+
+## RADXML Upgrade Utility (operation ==> REFRESH)
+#######  refreshType  ==> SOURCE_REFRESH/CHILD_REFRESH/SCRCHILD_REFRESH
+######## srcFileList  ==> provide path of the text file which contains the absolute path of all source RADXMLs(separated by new line)
+######## baseFileList ==> provide path of the text file which contains the absolute path of all base RADXMLs(separated by new line)
+######## srcRelType   ==> KERNEL/CLUSTER/CUSTOM ; specifies the Release Type of Source RADXMLs
+######## baseRelType  ==> KERNEL/CLUSTER/CUSTOM ; specifies the Release Type of base RADXMLs
+######################## srcRelType and baseRelType should be the same for CHILD_REFRESH and SCRCHILD_REFRESH
+######################## baseRelType should be should be at least one level below srcRelType for SOURCE_REFRESH
+#######  destpath     ==> Destination Path
+3.operation=REFRESH 
+3.refreshType=SOURCE_REFRESH
+3.srcFileList=Y:\\PS24\\OBP\\REFRESH\\srcFiles.txt
+3.baseFileList=Y:\\PS24\\OBP\\REFRESH\\baseFiles.txt
+3.srcRelType=CUSTOM
+3.baseRelType=KERNEL
+3.destpath=Y:\\PS24\\OBP\\REFRESH
+
+
+## Bulk Generation of Artefacts from RADXMLs.( Operation ==>BULKGENERATION)
+#######  User has two options in providing source RADXML files
+############## 1) srcPath ==> provide the local directory path where all RADXMLs are placed.  OR
+############## 2) radxmlListFile ==> provide path of the text file which contains the absolute path of all RADXMLs(separated by new line) 
+##################### radxmlListFile takes precedence if value is provided for both properties
+#######  fileType ==> EXTENSIBLE/NON_EXTENSIBLE/BOTH
+#######  destpath ==> Destination Path
+#######  gen      ==> provide artifacts to be Generated separated by comma. Possible values are : 
+##################### UIXML,SYS_JS,MAIN_SPC,MAIN_SQL,KERNEL_SPC,KERNEL_SQL,CLUSTER_SPC,CLUSTER_SQL,CUSTOM_SPC,CUSTOM_SQL,UPLOAD_SPC,UPLOAD_SQL,
+##################### UPLOAD_TRIGGER,UPLOAD_TABLE_DDL,JAVA_FILES,XSD_FILES,MENU_DETAILS,LABEL_DETAILS,AMEND_DETAILS,SUMMARY_DETAILS,SCREEN_DETAILS,LOV_DETAILS,
+##################### BLOCK_PK_COLS,XSD_DETAILS,CALL_FORM_DETAILS,BLOCK_DETAILS,DATASCR_DETAILS,FUNCTION_CALL_FORMS,GATEWAY_DETAILS,NOTIFICATION_DETAILS,
+##################### FUNCTION_PARAMETERS,NOTIFICATION_TRIGGER,PURGE_DETAILS,ARCHIVE_TBL_DEF
+3.operation=BULKGENERATION
+3.radxmlListFile=Y:\\PS24\\OBP\\REFRESH\\radxmlList.txt
+#3.srcPath=D:\\FCUBS_SOURCES\\MAIN\\Core
+3.fileType=BOTH
+3.destpath=Y:\\PS24\\OBP\\REFRESH\\DESTINATION
+3.gen = UIXML,SYS_JS,JAVA_FILES,UPLOAD_TABLE_DDL,XSD_FILES,MENU_DETAILS,LABEL_DETAILS,AMEND_DETAILS,SUMMARY_DETAILS,SCREEN_DETAILS,LOV_DETAILS,BLOCK_PK_COLS,XSD_DETAILS,CALL_FORM_DETAILS,BLOCK_DETAILS,DATASCR_DETAILS,FUNCTION_CALL_FORMS,GATEWAY_DETAILS,NOTIFICATION_DETAILS,FUNCTION_PARAMETERS,PURGE_DETAILS,ARCHIVE_TBL_DEF

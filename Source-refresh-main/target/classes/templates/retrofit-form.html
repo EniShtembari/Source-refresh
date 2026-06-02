@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Retrofit - Refresh &amp; Bulk Generate</title>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background: #f7f9fc; padding: 2rem; color: #333; }
+        h1 { text-align: center; color: #222; margin-bottom: 0.5rem; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 2rem; }
+        .cards { display: flex; gap: 1.5rem; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+        form { flex: 1 1 460px; background: #fff; padding: 1.75rem; border-radius: 12px;
+               box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #2a3f5f; border-bottom: 2px solid #4a90e2; padding-bottom: 0.4rem; }
+        label { display: block; font-weight: 500; margin: 0.85rem 0 0.3rem; color: #444; }
+        .hint { font-weight: 400; color: #888; font-size: 0.82rem; }
+        input[type="text"], select, textarea {
+            width: 100%; padding: 0.5rem 0.7rem; border: 1.8px solid #ccc; border-radius: 8px;
+            font-size: 0.95rem; box-sizing: border-box; }
+        input:focus, select:focus, textarea:focus {
+            border-color: #4a90e2; outline: none; box-shadow: 0 0 8px rgba(74,144,226,0.4); }
+        textarea { resize: vertical; min-height: 70px; font-family: monospace; font-size: 0.8rem; }
+        button { cursor: pointer; font-weight: 600; border: none; border-radius: 8px;
+                 padding: 0.6rem 1.4rem; font-size: 1rem; color: #fff; background: #4a90e2;
+                 box-shadow: 0 3px 8px rgba(74,144,226,0.5); margin-top: 1.2rem; }
+        button:hover { background: #357ABD; }
+        details { margin-top: 1rem; border: 1px dashed #ccc; border-radius: 8px; padding: 0.5rem 0.85rem; }
+        summary { cursor: pointer; font-weight: 600; color: #555; }
+        .warn { background: #fff3cd; border: 1px solid #ffe69c; border-radius: 8px;
+                padding: 0.75rem 1rem; max-width: 1100px; margin: 0 auto 1.5rem; font-size: 0.9rem; }
+        .nav { text-align: center; margin-bottom: 1rem; }
+        .nav a { color: #4a90e2; text-decoration: none; font-weight: 600; }
+        code { background: #f0f3f7; padding: 1px 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<h1>Retrofit: Refresh &amp; Bulk Generate</h1>
+<p class="subtitle">After the comparison tells you which screens to retrofit, run the two SilentODT steps here.</p>
+<div class="nav"><a th:href="@{/v1/source/form}">&larr; Back to comparison</a></div>
+
+<div class="warn">
+    <strong>Security note:</strong> credentials below are optional. Leave them blank to reuse the
+    encrypted values already in <code>SilentOdt.properties</code>. Any password you type is encrypted
+    on the fly with the bundled encryptor — only ciphertext is written to disk, nothing is logged.
+    <span th:if="${silentOdtHome}">SilentODT home: <code th:text="${silentOdtHome}"></code></span>
+</div>
+
+<div class="cards">
+
+    <!-- ============================ REFRESH ============================ -->
+    <form th:action="@{/v1/retrofit/refresh}" method="post" th:object="${refreshForm}">
+        <h2>1. Refresh (RADXML upgrade)</h2>
+
+        <div style="background:#eef6ff; border-left:4px solid #4a90e2; padding:0.6rem 0.9rem; border-radius:6px;">
+            <label style="font-weight:600; display:flex; align-items:center; gap:0.5rem;">
+                <input type="checkbox" th:field="*{fromComparison}" style="width:auto;"/>
+                Use EQUAL RADXML files from last comparison
+            </label>
+            <div class="hint" th:if="${equalRadxmlCount > 0}">
+                <span th:text="${equalRadxmlCount}"></span> EQUAL RADXML file(s) from the last comparison will be
+                written to <code>srcFiles.txt</code> / <code>baseFiles.txt</code> and refreshed.
+                The folder / list fields below are ignored while this is ticked.
+            </div>
+            <div class="hint" th:if="${equalRadxmlCount == 0}" style="color:#a33;">
+                No comparison result in this session yet &mdash; run a comparison first, or untick this and use the fields below.
+            </div>
+        </div>
+
+        <label>Refresh Type
+            <select th:field="*{refreshType}">
+                <option value="SOURCE_REFRESH">SOURCE_REFRESH</option>
+                <option value="CHILD_REFRESH">CHILD_REFRESH</option>
+                <option value="SCRCHILD_REFRESH">SCRCHILD_REFRESH</option>
+            </select>
+        </label>
+
+        <label>Source RADXML folder <span class="hint">(custom layer; scanned for *.xml &rarr; srcFiles.txt)</span>
+            <input type="text" th:field="*{srcFolder}" placeholder="e.g. C:\Git\Bank-x\...\RADXML"/>
+        </label>
+        <label>&hellip; or Source list file <span class="hint">(srcFiles.txt, if you built it already)</span>
+            <input type="text" th:field="*{srcFileList}" placeholder="C:\...\REFRESH\srcFiles.txt"/>
+        </label>
+
+        <label>Base RADXML folder <span class="hint">(Oracle pointfix/kernel; scanned &rarr; baseFiles.txt)</span>
+            <input type="text" th:field="*{baseFolder}" placeholder="e.g. C:\...\INFRA\...\RADXML"/>
+        </label>
+        <label>&hellip; or Base list file <span class="hint">(baseFiles.txt)</span>
+            <input type="text" th:field="*{baseFileList}" placeholder="C:\...\REFRESH\baseFiles.txt"/>
+        </label>
+
+        <label>Source Release Type
+            <select th:field="*{srcRelType}">
+                <option value="CUSTOM">CUSTOM</option>
+                <option value="CLUSTER">CLUSTER</option>
+                <option value="KERNEL">KERNEL</option>
+            </select>
+        </label>
+        <label>Base Release Type
+            <select th:field="*{baseRelType}">
+                <option value="KERNEL">KERNEL</option>
+                <option value="CLUSTER">CLUSTER</option>
+                <option value="CUSTOM">CUSTOM</option>
+            </select>
+        </label>
+
+        <label>Destination path <span class="hint">(where refreshed RAD_CUSTOM files are written)</span>
+            <input type="text" th:field="*{destPath}" placeholder="C:\...\REFRESH"/>
+        </label>
+
+        <details>
+            <summary>Advanced: credentials &amp; release (optional)</summary>
+            <label>RADTOOL user <input type="text" th:field="*{credentials.radtoolUser}" placeholder="RADTOOL"/></label>
+            <label>RADTOOL password <input type="text" th:field="*{credentials.radtoolPassword}" placeholder="leave blank to reuse"/></label>
+            <label>DB user <input type="text" th:field="*{credentials.dbUser}" placeholder="leave blank to reuse"/></label>
+            <label>DB password <input type="text" th:field="*{credentials.dbPassword}" placeholder="leave blank to reuse"/></label>
+            <label>JDBC URL <input type="text" th:field="*{credentials.jdbcUrl}" placeholder="jdbc:oracle:thin:@host:port:sid"/></label>
+            <label>Symmetric key <input type="text" th:field="*{credentials.symmetricKey}" placeholder="defaults to existing"/></label>
+            <label>Release code <input type="text" th:field="*{credentials.relCode}" placeholder="DEFAULT"/></label>
+            <label>Env code <input type="text" th:field="*{credentials.envCode}" placeholder="DEFAULT"/></label>
+            <label>Lang code <input type="text" th:field="*{credentials.langCode}" placeholder="ENG"/></label>
+        </details>
+
+        <button type="submit">Run Refresh</button>
+    </form>
+
+    <!-- ========================= BULK GENERATE ========================= -->
+    <form th:action="@{/v1/retrofit/bulkgenerate}" method="post" th:object="${bulkForm}">
+        <h2>2. Bulk Generate (artifacts)</h2>
+
+        <label>Refreshed RADXML folder <span class="hint">(usually &lt;refresh dest&gt;\RADXML; scanned &rarr; radxmlList.txt)</span>
+            <input type="text" th:field="*{radxmlFolder}" placeholder="C:\...\REFRESH\RADXML"/>
+        </label>
+        <label>&hellip; or RADXML list file
+            <input type="text" th:field="*{radxmlListFile}" placeholder="C:\...\radxmlList.txt"/>
+        </label>
+        <label>&hellip; or source path <span class="hint">(directory passed straight to the tool)</span>
+            <input type="text" th:field="*{srcPath}" placeholder="C:\FCUBS_SOURCES\MAIN\Core"/>
+        </label>
+
+        <label>File Type
+            <select th:field="*{fileType}">
+                <option value="BOTH">BOTH</option>
+                <option value="EXTENSIBLE">EXTENSIBLE</option>
+                <option value="NON_EXTENSIBLE">NON_EXTENSIBLE</option>
+            </select>
+        </label>
+
+        <label>Artifacts to generate <span class="hint">(comma-separated)</span>
+            <textarea th:field="*{gen}"></textarea>
+        </label>
+
+        <label>Destination path <span class="hint">(where INC, JS, SPC, SQL, UIXML, ... are generated)</span>
+            <input type="text" th:field="*{destPath}" placeholder="C:\...\REFRESH\DESTINATION"/>
+        </label>
+
+        <details>
+            <summary>Advanced: credentials &amp; release (optional)</summary>
+            <label>RADTOOL user <input type="text" th:field="*{credentials.radtoolUser}" placeholder="RADTOOL"/></label>
+            <label>RADTOOL password <input type="text" th:field="*{credentials.radtoolPassword}" placeholder="leave blank to reuse"/></label>
+            <label>DB user <input type="text" th:field="*{credentials.dbUser}" placeholder="leave blank to reuse"/></label>
+            <label>DB password <input type="text" th:field="*{credentials.dbPassword}" placeholder="leave blank to reuse"/></label>
+            <label>JDBC URL <input type="text" th:field="*{credentials.jdbcUrl}" placeholder="jdbc:oracle:thin:@host:port:sid"/></label>
+            <label>Symmetric key <input type="text" th:field="*{credentials.symmetricKey}" placeholder="defaults to existing"/></label>
+            <label>Release code <input type="text" th:field="*{credentials.relCode}" placeholder="DEFAULT"/></label>
+            <label>Env code <input type="text" th:field="*{credentials.envCode}" placeholder="DEFAULT"/></label>
+            <label>Lang code <input type="text" th:field="*{credentials.langCode}" placeholder="ENG"/></label>
+        </details>
+
+        <button type="submit">Run Bulk Generate</button>
+    </form>
+
+</div>
+</body>
+</html>

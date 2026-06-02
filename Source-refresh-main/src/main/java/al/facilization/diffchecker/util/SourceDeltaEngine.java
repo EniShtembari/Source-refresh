@@ -29,7 +29,7 @@ public class SourceDeltaEngine {
 
                 try (Stream<Path> baseFiles = Files.walk(baseDir).filter(Files::isRegularFile)) {
                     changes += processBaseFiles(baseFiles, baseDir, sourceNameKey, sourceRelative,
-                            comparisonType, matches, logger);
+                            sourceFile, comparisonType, matches, logger);
                 } catch (IOException e) {
                     SourceDeltaUtil.logDirectoryError(logger, "base", baseDir, e);
                 }
@@ -49,13 +49,15 @@ public class SourceDeltaEngine {
 
     private static int processBaseFiles(Stream<Path> baseFiles, Path baseDir,
                                         String sourceNameKey, String sourceRelative,
-                                        ComparisonType comparisonType,
+                                        Path sourceFile, ComparisonType comparisonType,
                                         List<SourceDeltaDetail> matches, Logger logger) {
         int changes = 0;
+        String sourceAbsolute = sourceFile.toAbsolutePath().toString();
 
         for (Path baseFile : (Iterable<Path>) baseFiles::iterator) {
             String baseRelative = stripBeforeDot(baseDir.relativize(baseFile).toString().replace('\\', '/'));
             String baseNameKey = stripBeforeDot(baseFile.getFileName().toString());
+            String baseAbsolute = baseFile.toAbsolutePath().toString();
 
             logger.debug("Comparing [{}] vs [{}]", sourceNameKey, baseNameKey);
 
@@ -65,22 +67,22 @@ public class SourceDeltaEngine {
             switch (comparisonType) {
                 case EQUAL:
                     if (isEqual) {
-                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "EQUAL"));
+                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "EQUAL", baseAbsolute, sourceAbsolute));
                         changes++;
                     }
                     break;
                 case SIMILAR:
                     if (isSimilar) {
-                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "SIMILAR"));
+                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "SIMILAR", baseAbsolute, sourceAbsolute));
                         changes++;
                     }
                     break;
                 case ALL:
                     if (isEqual) {
-                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "EQUAL"));
+                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "EQUAL", baseAbsolute, sourceAbsolute));
                         changes++;
                     } else if (isSimilar) {
-                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "SIMILAR"));
+                        matches.add(new SourceDeltaDetail(baseRelative, sourceRelative, "SIMILAR", baseAbsolute, sourceAbsolute));
                         changes++;
                     }
                     break;
